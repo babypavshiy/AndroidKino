@@ -21,7 +21,7 @@ import com.example.laba3.ui.settings.SettingsScreen
 @Composable
 fun MainScreen() {
     val navController = rememberNavController()
-
+    //
     Scaffold(
         bottomBar = {
             BottomNavigation(
