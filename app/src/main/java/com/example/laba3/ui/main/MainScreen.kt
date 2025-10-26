@@ -10,18 +10,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.navigation.NavType
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
-import androidx.navigation.navArgument
-import com.example.laba3.ui.movies.MovieDetailsScreen
 import com.example.laba3.ui.movies.MovieListScreen
+import com.example.laba3.ui.movies.MovieDetailsScreen
 import com.example.laba3.ui.profile.ProfileScreen
 import com.example.laba3.ui.settings.SettingsScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.example.laba3.network.MovieRepository
+import com.example.laba3.network.createMovieApi
+import com.example.laba3.ui.movies.MovieViewModel
+import com.example.laba3.ui.movies.MovieViewModelFactory
 
 @Composable
 fun MainScreen() {
     val navController = rememberNavController()
-    //
+
+    val api = createMovieApi()
+    val repository = MovieRepository(
+        api, "R144ZJX-KAGMCR6-QZH3SPD-E7V6NRZ")
+    val viewModel: MovieViewModel = viewModel(
+        factory = MovieViewModelFactory(repository)
+    )
+
     Scaffold(
         bottomBar = {
             BottomNavigation(
@@ -44,17 +56,13 @@ fun MainScreen() {
                             when (item) {
                                 BottomNavItem.Movies -> {
                                     navController.navigate(Screen.Movies.route) {
-                                        popUpTo(navController.graph.startDestinationId) {
-                                            inclusive = true
-                                        }
                                         launchSingleTop = true
+                                        restoreState = true
                                     }
                                 }
                                 else -> {
                                     navController.navigate(item.route) {
-                                        popUpTo(navController.graph.startDestinationId) {
-                                            saveState = true
-                                        }
+                                        popUpTo(navController.graph.startDestinationId) { saveState = true }
                                         launchSingleTop = true
                                         restoreState = true
                                     }
@@ -81,13 +89,15 @@ fun MainScreen() {
             startDestination = Screen.Movies.route,
             modifier = Modifier.padding(padding)
         ) {
-            composable(Screen.Movies.route) { MovieListScreen(navController) }
+            composable(Screen.Movies.route) {
+                MovieListScreen(navController, viewModel)
+            }
             composable(
                 Screen.MovieDetails.route,
                 arguments = listOf(navArgument("movieId") { type = NavType.IntType })
             ) { backStackEntry ->
                 val movieId = backStackEntry.arguments?.getInt("movieId") ?: 0
-                MovieDetailsScreen(movieId)
+                MovieDetailsScreen(movieId, viewModel)
             }
             composable(Screen.Profile.route) { ProfileScreen() }
             composable(Screen.Settings.route) { SettingsScreen() }
