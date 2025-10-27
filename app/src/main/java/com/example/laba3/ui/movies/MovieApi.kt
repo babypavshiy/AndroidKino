@@ -44,7 +44,9 @@ fun MovieDto.toMovie(): Movie = Movie(
     year = year ?: 0,
     rating = rating?.kp ?: rating?.imdb ?: 0.0,
     posterUrl = poster?.url ?: "",
-    description = description ?: "Описание отсутствует"
+    description = description ?: "Описание отсутствует",
+    genres = genres?.mapNotNull { it.name } ?: emptyList(),
+    countries = countries?.mapNotNull { it.name } ?: emptyList()
 )
 
 interface MovieApi {

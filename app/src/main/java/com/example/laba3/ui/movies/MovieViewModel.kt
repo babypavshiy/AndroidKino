@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.example.laba3.model.Movie
+import com.example.laba3.model.MovieFilters
 import com.example.laba3.network.MovieRepository
 import kotlinx.coroutines.launch
 
@@ -34,4 +35,24 @@ class MovieViewModel(private val repository: MovieRepository) : ViewModel() {
             }
         }
     }
+    fun loadMoviesWithFilters(filters: MovieFilters) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            try {
+                val allMovies = repository.getMovies()
+                val filtered = allMovies.filter { movie ->
+                    (filters.genre.isEmpty() || movie.genres.any { it.contains(filters.genre, ignoreCase = true) }) &&
+                            (filters.country.isEmpty() || movie.countries.any { it.contains(filters.country, ignoreCase = true) }) &&
+                            movie.rating >= filters.minRating
+                }
+                _movies.value = filtered
+            } catch (e: Exception) {
+                _error.value = e.message ?: "Ошибка загрузки"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
 }

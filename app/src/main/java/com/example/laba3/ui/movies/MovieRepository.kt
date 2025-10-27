@@ -14,7 +14,7 @@ class MovieRepository(private val api: MovieApi, private val apiKey: String) {
                 apiKey = apiKey,
                 page = 1,
                 limit = 20,
-                rating = "8-10",
+                rating = "2-7",
                 fields = listOf(
                     "id",
                     "name",
