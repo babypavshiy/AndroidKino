@@ -24,6 +24,7 @@ import com.example.laba3.network.createMovieApi
 import com.example.laba3.ui.movies.*
 import com.example.laba3.ui.profile.ProfileScreen
 import com.example.laba3.ui.settings.SettingsScreen
+import com.example.laba3.ui.profile.*
 
 @Composable
 fun MainScreen(application: Application) {
@@ -41,6 +42,10 @@ fun MainScreen(application: Application) {
 
     val favoriteViewModel: FavoriteViewModel = viewModel(
         factory = FavoriteViewModelFactory(application)
+    )
+
+    val profileViewModel: ProfileViewModel = viewModel(
+        factory = ProfileViewModelFactory(application)
     )
 
     val filterPrefs = MovieFilterPreferences(application)
@@ -97,7 +102,13 @@ fun MainScreen(application: Application) {
                 FavoriteScreen(favoriteViewModel, navController)
             }
 
-            composable(Screen.Profile.route) { ProfileScreen() }
+            composable(Screen.Profile.route) {
+                ProfileScreen(navController, profileViewModel)
+            }
+
+            composable(Screen.EditProfile.route) {
+                EditProfileScreen(navController, profileViewModel)
+            }
             composable(Screen.Settings.route) { SettingsScreen() }
 
             composable(

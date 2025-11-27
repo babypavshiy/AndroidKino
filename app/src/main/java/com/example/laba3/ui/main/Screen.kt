@@ -9,4 +9,5 @@ sealed class Screen(val route: String) {
     object Settings : Screen("settings")
     object MovieFilters : Screen("movieFilters")
     object Favorites : Screen("favorites")
+    object EditProfile : Screen("edit_profile")
 }
